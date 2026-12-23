@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>どっかん迷路バトル</title>
+<meta name="claude:search" content="スマホで遊ぶ爆弾アクションゲーム。たぬきときつねが迷路に爆弾を置いて壁を壊し、アイテムで爆風や爆弾の数を強化して相手の残りをゼロにする。10ステージ、CPUの強さ5段階。グリッド型ボムバトルの一種。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#e8452c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="どっかん迷路">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light;--red:#e8452c;--deep:#b52c18;--ink:#2a1512;--paper:#fff6e6;--sun:#ffd23c;--teal:#0d8f8a;--pt:env(safe-area-inset-top,0px);--pb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--red);color:var(--ink);font:500 16px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden;touch-action:manipulation}
+h1,h2,.t{font-family:"Dela Gothic One","Hiragino Sans",sans-serif;font-weight:800;font-synthesis:none;line-height:1.15;margin:0}
+button{font:inherit;font-weight:800;color:inherit;border:0;border-radius:16px;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid var(--teal);outline-offset:2px}
+.scr{position:fixed;inset:0;display:none;overflow:auto;padding:calc(14px + var(--pt)) 16px calc(64px + var(--pb))}
+.scr.on{display:block}
+.in{max-width:520px;margin:0 auto}
+.big{display:block;width:100%;padding:15px 18px;font-size:19px;background:var(--paper);box-shadow:0 6px 0 rgba(60,10,0,.35);text-align:left}
+.big small{display:block;font-weight:500;font-size:14px;opacity:.8}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(60,10,0,.35)}
+.big.sun{background:var(--sun)}.big.teal{background:var(--teal);color:#fff}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.ghost{background:rgba(70,10,0,.32);color:#fff;padding:8px 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ホーム */
+#home{background:repeating-conic-gradient(from 0deg at 50% 34%,#e8452c 0 10deg,#dc3b22 10deg 20deg)}
+#home h1{color:var(--sun);font-size:clamp(38px,12vw,58px);text-align:center;text-shadow:0 5px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),0 -3px 0 var(--ink)}
+#poster{display:block;width:100%;max-width:420px;margin:4px auto 10px}
+#home .in{display:grid;gap:13px}
+/* ステージ選択 */
+#pick{background:var(--paper)}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.bar h2{font-size:24px;flex:1}
+.back{background:var(--ink);color:#fff;padding:8px 16px}
+.lab{font-weight:800;margin:10px 0 5px}
+.seg{display:flex;background:#f0dcc0;border-radius:16px;padding:4px;gap:4px}
+.seg button{flex:1;background:none;padding:6px 2px;font-size:15px;border-radius:12px;line-height:1.2}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+#lvname{font-weight:800;color:var(--deep)}
+#stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+@media(min-width:700px),(orientation:landscape){#stages{grid-template-columns:repeat(3,minmax(0,1fr))}#pick .in{max-width:760px}}
+.st{padding:0;overflow:hidden;text-align:left;color:#fff;display:flex;flex-direction:column;box-shadow:0 5px 0 rgba(60,10,0,.25)}
+.st:active{transform:translateY(3px)}
+.st canvas{width:100%;display:block;aspect-ratio:11/6}
+.st div{padding:8px 11px 11px}
+.st b{display:block;font-size:16px;line-height:1.3}
+.st small{display:block;font-size:13px;font-weight:500;line-height:1.4}
+.st i{display:block;font-style:normal;font-size:13px;color:var(--sun);min-height:20px}
+/* 2台対戦 */
+#net{background:var(--teal);color:#fff}
+#net .big{color:var(--ink);margin-top:14px}
+#code{font-size:62px;letter-spacing:.08em;text-align:center;color:var(--sun);margin:16px 0 6px}
+#codein{width:100%;font:800 40px "M PLUS Rounded 1c",sans-serif;text-align:center;letter-spacing:.2em;border:0;border-radius:16px;padding:10px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
+#nmsg{min-height:3em;font-weight:800}
+/* 対戦画面 */
+#play{padding:calc(6px + var(--pt)) 6px calc(40px + var(--pb));overflow:hidden;touch-action:none;grid-template:"me tm foe" auto "bd bd bd" auto "pad pad bomb" minmax(0,1fr)/1fr auto 1fr;gap:6px;color:#fff}
+#play.on{display:grid}
+.who{display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.35);border-radius:14px;padding:4px 7px;min-height:52px}
+.who>img{width:36px;height:36px}
+#foe{flex-direction:row-reverse}
+.who div{flex:1}
+.who .nm{font-size:13px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden}
+#foe .nm{text-align:right}
+.lv,.pw{display:flex;gap:2px;align-items:center;font-size:13px;font-weight:800;line-height:1.1}
+#foe .lv,#foe .pw{justify-content:flex-end}
+.lv img{width:15px;height:15px}.pw img{width:16px;height:16px}.pw span{margin-right:3px}
+#me{grid-area:me}#foe{grid-area:foe}
+#mid{grid-area:tm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#time{font-size:20px}
+#time.hot{color:var(--sun)}
+#pauseb{min-height:28px;padding:1px 12px;font-size:13px;border-radius:10px;background:rgba(0,0,0,.35);color:#fff}
+#bd{grid-area:bd;justify-self:center;position:relative;border-radius:10px;overflow:hidden;box-shadow:0 0 0 4px rgba(0,0,0,.35)}
+#cv{display:block}
+#say{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;font-size:46px;color:#fff;text-shadow:0 4px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),0 -3px 0 var(--ink)}
+#pad{grid-area:pad;display:grid;place-items:center;touch-action:none}
+#pad svg{width:min(172px,100%);height:100%;max-height:172px;display:block}
+#bombw{grid-area:bomb;display:grid;place-items:center;touch-action:none}
+#bombb{width:min(116px,100%);aspect-ratio:1;border-radius:50%;background:var(--red);box-shadow:0 7px 0 var(--deep),0 0 0 5px rgba(0,0,0,.25);display:grid;place-items:center;pointer-events:none;color:#fff}
+#bombb.dn{transform:translateY(5px);box-shadow:0 2px 0 var(--deep),0 0 0 5px rgba(0,0,0,.25)}
+#bombb img{width:62%}
+@media(orientation:landscape){#play{grid-template:"me bd foe" auto "tm bd bomb" minmax(0,1fr) "pad bd bomb" auto/minmax(0,1fr) auto minmax(0,1fr);padding:calc(6px + var(--pt)) calc(10px + env(safe-area-inset-right,0px)) calc(8px + var(--pb)) calc(10px + env(safe-area-inset-left,0px));column-gap:14px}#mid{flex-direction:row;gap:12px}#pad svg{width:172px;height:172px}}
+/* 重ねて出す窓 */
+#ov{position:fixed;inset:0;background:rgba(30,8,4,.6);display:none;place-items:center;padding:18px;z-index:9;overflow:auto}
+#ov.on{display:grid}
+.box{background:var(--paper);color:var(--ink);border-radius:24px;padding:20px;width:100%;max-width:400px;display:grid;gap:11px}
+.box h2{font-size:32px;text-align:center}
+.box p{margin:0}.box img.hero{width:120px;height:120px;margin:0 auto;display:block}
+.its{display:grid;grid-template-columns:44px 1fr;gap:7px 11px;align-items:center;font-size:15px;line-height:1.4}
+.its img{width:44px;height:44px;display:block}
+</style>
+</head>
+<body>
+<section id="home" class="scr on"><div class="in">
+ <h1>どっかん<br>迷路バトル</h1>
+ <canvas id="poster" width="840" height="500" aria-hidden="true"></canvas>
+ <button class="big sun" data-a="cpu">スマホと対戦<small>10ステージ・強さ5段階</small></button>
+ <button class="big" data-a="net">2台のスマホで対戦<small>部屋番号でつながる</small></button>
+ <div class="row"><button class="ghost" data-a="help">あそびかた</button><button class="ghost" data-a="snd" id="sndb">音：あり</button></div>
+</div></section>
+
+<section id="pick" class="scr"><div class="in">
+ <div class="bar"><button class="back" data-a="home">もどる</button><h2>ステージ</h2></div>
+ <div id="lvbox"><div class="lab">スマホの強さ：<span id="lvname"></span></div><div class="seg" id="lvseg"></div></div>
+ <div class="lab">残り数（この数だけやられたら負け）</div><div class="seg" id="lfseg"></div>
+ <div class="lab">ステージを選んでスタート</div>
+ <div id="stages"></div>
+</div></section>
+
+<section id="net" class="scr"><div class="in">
+ <div class="bar"><button class="back" data-a="home">もどる</button><h2>2台で対戦</h2></div>
+ <div id="nbody"></div><p id="nmsg" role="status"></p>
+</div></section>
+
+<section id="play" class="scr">
+ <div class="who" id="me"></div>
+ <div id="mid"><div id="time" class="t">3:00</div><button id="pauseb" data-a="pause">とめる</button></div>
+ <div class="who" id="foe"></div>
+ <div id="bd"><canvas id="cv"></canvas><div id="say" class="t"></div></div>
+ <div id="pad"><svg viewBox="0 0 172 172" aria-label="移動パッド"><circle cx="86" cy="86" r="84" fill="rgba(0,0,0,.32)"/><g fill="#fff" opacity=".85"><path id="ar0" d="M86 14l22 30H64z"/><path id="ar1" d="M158 86l-30 22V64z"/><path id="ar2" d="M86 158l-22-30h44z"/><path id="ar3" d="M14 86l30-22v44z"/></g><circle id="knob" cx="86" cy="86" r="30" fill="#fff6e6"/></svg></div>
+ <div id="bombw"><div id="bombb"><img alt="爆弾を置く"></div></div>
+</section>
+<div id="ov" role="dialog" aria-modal="true"></div>
+
+<script src="engine.js"></script>
+<script src="draw.js"></script>
+<script src="sound.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
